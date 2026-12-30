@@ -5,7 +5,8 @@ on their own judge. This takes a predictions file and returns JSS, the repeat
 ceiling, and ΔJSS with a clustered interval -- no API keys, no provider clients,
 no dependency on how the predictions were produced.
 
-INPUT: JSON Lines, one object per benchmark row.
+INPUT: JSON Lines, one object per benchmark row, or .csv with the same
+field names as headers. Leave optional repeat cells blank when unavailable.
 
     {"pair_id": "fact_v2_0001",
      "decision_a": "YES", "decision_b": "NO",
@@ -28,6 +29,7 @@ charged as disagreement, matching the paper. Nothing is coerced to a label.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from collections import defaultdict
@@ -93,6 +95,31 @@ def _pair_outcomes(recs: list[dict]) -> dict[str, int]:
     return counts
 
 
+def _predictions(pred_path: Path):
+    with pred_path.open(encoding="utf-8-sig", newline="") as stream:
+        if pred_path.suffix.lower() == ".csv":
+            rows = csv.DictReader(stream)
+            required = {"pair_id", "decision_a", "decision_b"}
+            if not required.issubset(rows.fieldnames or []):
+                raise SystemExit("CSV requires pair_id, decision_a and decision_b headers")
+            for row in rows:
+                for field in ("decision_a_repeat", "decision_b_repeat"):
+                    if not (row.get(field) or "").strip():
+                        row.pop(field, None)
+                yield rows.line_num, row
+            return
+
+        for line_no, line in enumerate(stream, start=1):
+            if not line.strip():
+                continue
+            try:
+                yield line_no, json.loads(line)
+            except json.JSONDecodeError:
+                raise SystemExit(
+                    f"invalid JSON in {pred_path}: line {line_no}"
+                ) from None
+
+
 def score(pred_path: Path, only_task: Optional[str] = None,
           n_bootstrap: int = 2000) -> dict:
     bench = _load_benchmark()
@@ -105,16 +132,7 @@ def score(pred_path: Path, only_task: Optional[str] = None,
     missing = 0
     missing_decisions = 0
     seen = set()
-    for line_no, line in enumerate(pred_path.open(encoding="utf-8-sig"), start=1):
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            p = json.loads(line)
-        except json.JSONDecodeError:
-            raise SystemExit(
-                f"invalid JSON in {pred_path}: line {line_no}"
-            ) from None
+    for line_no, p in _predictions(pred_path):
         raw_pid = p.get("pair_id")
         pid = "" if raw_pid is None else str(raw_pid).strip()
         if not pid:
