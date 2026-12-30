@@ -4,7 +4,7 @@ Everything merged from people other than the maintainer. This page updates itsel
 
 | Merged | People | Runs | Code or docs |
 |---|---|---|---|
-| 27 | 18 | 5 | 22 |
+| 29 | 20 | 5 | 24 |
 
 | # | Date (UTC) | Person | Kind | What | Link |
 |---|---|---|---|---|---|
@@ -35,5 +35,7 @@ Everything merged from people other than the maintainer. This page updates itsel
 | 25 | 2026-12-30 | [devyansh7887](https://github.com/devyansh7887) | code or docs | Run JudgeSense shares through OpenCode | [#98](https://github.com/rohithreddybc/judgeSense/pull/98) |
 | 26 | 2026-12-30 | [devyansh7887](https://github.com/devyansh7887) | run | Community run: local-qwen2.5-coder-7b-instruct-q4&#95;k&#95;m--devyansh7887--s6 | [#100](https://github.com/rohithreddybc/judgeSense/pull/100) |
 | 27 | 2026-12-30 | [devyansh7887](https://github.com/devyansh7887) | code or docs | Flag near-identical passages in v2 relevance pairs | [#101](https://github.com/rohithreddybc/judgeSense/pull/101) |
+| 28 | 2026-12-30 | [Sinan2114](https://github.com/Sinan2114) | code or docs | Report input lines for the first three unknown pair IDs | [#103](https://github.com/rohithreddybc/judgeSense/pull/103) |
+| 29 | 2026-12-30 | [todos125m](https://github.com/todos125m) | code or docs | Record normalized dataset hashes in scorer JSON | [#102](https://github.com/rohithreddybc/judgeSense/pull/102) |
 
 Want to be next? [Add a run](../CONTRIBUTE_WITH_AI.md) or pick a [starter issue](https://github.com/rohithreddybc/judgeSense/labels/good%20first%20issue).
